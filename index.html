@@ -10,6 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f5c52'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='34' fill='%23faf7f2'%3EС%3C/text%3E%3C/svg%3E" />
   <style>
 :root {
+  color-scheme: light;
   --bg: #f5f1ea;
   --bg-accent: #ece5d8;
   --surface: #fffdf9;
@@ -40,6 +41,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #141311;
   --bg-accent: #24211d;
   --surface: #1d1b18;
@@ -148,7 +150,23 @@ body {
     var(--bg);
   color: var(--text);
   line-height: 1.5;
+  caret-color: var(--primary);
   -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--primary-soft);
+  color: var(--text);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .sr-only {
@@ -379,21 +397,14 @@ body {
 .stat-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px 18px;
+  border-radius: var(--radius-sm);
+  padding: 12px 15px;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out), border-color 0.2s ease;
-}
-
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow);
-  border-color: var(--border-strong);
 }
 
 .stat-value {
   font-family: var(--font-serif);
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.15;
 }
@@ -416,7 +427,7 @@ body {
 .textarea-control {
   width: 100%;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--text);
   background: #ffffff;
   border: 1px solid var(--border-strong);
@@ -438,7 +449,7 @@ body {
   width: auto;
   min-width: 150px;
   padding: 8px 11px;
-  font-size: 0.88rem;
+  font-size: 1rem;
 }
 
 .textarea-control {
@@ -571,6 +582,10 @@ input[type="range"] {
 
 /* Drop Zone */
 .drop-zone {
+  display: block;
+  width: 100%;
+  font-family: inherit;
+  color: var(--text);
   border: 2px dashed var(--border-strong);
   background: linear-gradient(180deg, #faf6ef 0%, #f5efe4 100%);
   border-radius: var(--radius);
@@ -1042,6 +1057,9 @@ kbd {
 }
 
 .toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   background: #1c1917;
   color: #fffdf9;
   padding: 11px 16px;
@@ -1049,6 +1067,26 @@ kbd {
   font-size: 0.9rem;
   box-shadow: 0 12px 30px rgba(28, 25, 23, 0.24);
   animation: toastIn 0.26s var(--ease-out);
+}
+
+.toast-action {
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.toast-action:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+[data-theme="dark"] .toast-action {
+  background: rgba(20, 19, 17, 0.14);
 }
 
 /* Keyframes */
@@ -1202,14 +1240,14 @@ kbd {
               <span class="badge">TXT, CSV, JSON</span>
             </div>
 
-            <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Перетащите файл сюда или нажмите для выбора">
-              <input type="file" id="fileInput" accept=".txt,.csv,.json" hidden />
+            <input type="file" id="fileInput" accept=".txt,.csv,.json" hidden />
+            <button id="dropZone" class="drop-zone" type="button">
               <div class="drop-zone-icon" aria-hidden="true">
                 <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               </div>
               <p class="drop-zone-title">Перетащите файл сюда или <span class="link-like">выберите на устройстве</span></p>
               <p class="drop-zone-hint">Поддерживаются .txt (слово или <code>слово - перевод</code>), .csv и .json</p>
-            </div>
+            </button>
 
             <div class="divider"><span>или вставьте списком</span></div>
 
@@ -1602,19 +1640,39 @@ kbd {
       .replace(/'/g, "&#39;");
   }
 
-  function showToast(message) {
+  function showToast(message, action = null) {
     const container = $("toastContainer");
     const toast = document.createElement("div");
     toast.className = "toast";
-    toast.textContent = message;
+    const textSpan = document.createElement("span");
+    textSpan.textContent = message;
+    toast.appendChild(textSpan);
+
+    let timer = null;
+    if (action && action.label && typeof action.onClick === "function") {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toast-action";
+      btn.textContent = action.label;
+      btn.addEventListener("click", () => {
+        if (timer) clearTimeout(timer);
+        toast.remove();
+        action.onClick();
+      });
+      toast.appendChild(btn);
+    }
+
     container.appendChild(toast);
-    setTimeout(() => {
+    timer = setTimeout(() => {
       toast.remove();
-    }, 3200);
+    }, action ? 6000 : 3200);
   }
 
   // --- Modal ---
+  let lastFocusedBeforeModal = null;
+
   function openModal(title, bodyHtml, onMount) {
+    lastFocusedBeforeModal = document.activeElement;
     $("modalTitle").textContent = title;
     $("modalBody").innerHTML = bodyHtml;
     $("modalOverlay").hidden = false;
@@ -1624,11 +1682,21 @@ kbd {
   function closeModal() {
     $("modalOverlay").hidden = true;
     $("modalBody").innerHTML = "";
+    if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+      lastFocusedBeforeModal.focus();
+      lastFocusedBeforeModal = null;
+    }
   }
 
   $("modalCloseBtn").addEventListener("click", closeModal);
   $("modalOverlay").addEventListener("click", (e) => {
     if (e.target === $("modalOverlay")) closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("modalOverlay").hidden) {
+      e.preventDefault();
+      closeModal();
+    }
   });
 
   // --- Speech Synthesis (TTS) ---
@@ -1676,30 +1744,44 @@ kbd {
     }
   }
 
-  // --- Navigation ---
+  // --- Navigation (synced with URL hash for Back/Forward) ---
+  const VALID_TABS = new Set(["words", "study", "dictation"]);
+
   document.querySelectorAll(".nav-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.tab;
-      switchTab(target);
+      switchTab(target, true);
     });
   });
 
-  function switchTab(tabName) {
+  function switchTab(tabName, updateHash = false) {
+    const safeTab = VALID_TABS.has(tabName) ? tabName : "words";
     document.querySelectorAll(".nav-tab").forEach((b) => {
-      const isTarget = b.dataset.tab === tabName;
+      const isTarget = b.dataset.tab === safeTab;
       b.classList.toggle("active", isTarget);
       b.setAttribute("aria-selected", String(isTarget));
     });
     document.querySelectorAll(".tab-panel").forEach((panel) => {
-      panel.hidden = panel.id !== `tab-${tabName}`;
+      panel.hidden = panel.id !== `tab-${safeTab}`;
     });
 
-    if (tabName === "study") {
+    if (updateHash && window.location.hash !== `#${safeTab}`) {
+      window.location.hash = safeTab;
+    }
+
+    if (safeTab === "study") {
       rebuildStudyDeck(false);
-    } else if (tabName === "words") {
+    } else if (safeTab === "words") {
       renderWordsTab();
     }
   }
+
+  window.addEventListener("hashchange", () => {
+    const hashTab = window.location.hash.replace(/^#/, "");
+    if (VALID_TABS.has(hashTab)) {
+      switchTab(hashTab, false);
+    }
+  });
 
   // --- Deck Selector & Creation ---
   function renderDeckSelector() {
@@ -1877,12 +1959,6 @@ kbd {
   const fileInput = $("fileInput");
 
   dropZone.addEventListener("click", () => fileInput.click());
-  dropZone.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      fileInput.click();
-    }
-  });
 
   ["dragenter", "dragover"].forEach((evt) => {
     dropZone.addEventListener(evt, (e) => {
@@ -1986,15 +2062,30 @@ kbd {
   $("resetProgressBtn").addEventListener("click", () => {
     const deck = getActiveDeck();
     if (deck.words.length === 0) return;
-    deck.words.forEach((w) => {
-      w.status = "new";
-      w.correctCount = 0;
-      w.wrongCount = 0;
-      w.lastPracticedAt = null;
-    });
-    saveState();
-    renderAll();
-    showToast("Прогресс по набору сброшен");
+    openModal(
+      "Сбросить прогресс?",
+      `<p>Сбросить статусы изучения и статистику диктантов для всех слов в наборе <strong>${escapeHtml(deck.name)}</strong>?</p>
+       <div class="row-end top-gap">
+         <button type="button" class="btn btn-secondary" id="cancelResetBtn">Отмена</button>
+         <button type="button" class="btn btn-danger-outline" id="confirmResetBtn">Сбросить</button>
+       </div>`,
+      () => {
+        $("cancelResetBtn").focus();
+        $("cancelResetBtn").addEventListener("click", closeModal);
+        $("confirmResetBtn").addEventListener("click", () => {
+          deck.words.forEach((w) => {
+            w.status = "new";
+            w.correctCount = 0;
+            w.wrongCount = 0;
+            w.lastPracticedAt = null;
+          });
+          saveState();
+          closeModal();
+          renderAll();
+          showToast("Прогресс по набору сброшен");
+        });
+      }
+    );
   });
 
   $("deleteDeckBtn").addEventListener("click", () => {
@@ -2103,9 +2194,9 @@ kbd {
               ? `<span class="muted-text" title="Верно / Ошибок">✓${w.correctCount} ✗${w.wrongCount}</span>`
               : ""
           }
-          <button class="icon-btn" data-action="speak" title="Произнести">${ICON_SPEAK}</button>
-          <button class="icon-btn" data-action="edit" title="Редактировать">${ICON_EDIT}</button>
-          <button class="icon-btn" data-action="delete" title="Удалить">${ICON_TRASH}</button>
+          <button class="icon-btn" data-action="speak" title="Произнести" aria-label="Произнести ${escapeHtml(w.word)}">${ICON_SPEAK}</button>
+          <button class="icon-btn" data-action="edit" title="Редактировать" aria-label="Редактировать ${escapeHtml(w.word)}">${ICON_EDIT}</button>
+          <button class="icon-btn" data-action="delete" title="Удалить" aria-label="Удалить ${escapeHtml(w.word)}">${ICON_TRASH}</button>
         </div>
       </div>`
       )
@@ -2128,9 +2219,22 @@ kbd {
       const res = speakWord(wordObj.word);
       if (!res.ok) showToast(res.reason);
     } else if (action === "delete") {
+      const removedIndex = deck.words.findIndex((w) => w.id === wordId);
+      const removedWord = deck.words[removedIndex];
       deck.words = deck.words.filter((w) => w.id !== wordId);
       saveState();
       renderAll();
+      showToast(`Удалено: «${removedWord.word}»`, {
+        label: "Отменить",
+        onClick: () => {
+          const targetDeck = state.decks.find((d) => d.id === deck.id);
+          if (!targetDeck) return;
+          const idx = Math.min(removedIndex, targetDeck.words.length);
+          targetDeck.words.splice(idx, 0, removedWord);
+          saveState();
+          renderAll();
+        },
+      });
     } else if (action === "edit") {
       openModal(
         "Редактировать слово",
@@ -2640,6 +2744,10 @@ kbd {
   }
 
   initTheme();
+  const initialHash = window.location.hash.replace(/^#/, "");
+  if (VALID_TABS.has(initialHash)) {
+    switchTab(initialHash, false);
+  }
   renderAll();
 })();
 
