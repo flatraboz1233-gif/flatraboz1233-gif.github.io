@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>СловоУч — Загрузка слов, изучение и диктант</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E%E2%9C%8D%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <style>
+:root {
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-muted: #f0f2f8;
+  --border: #e2e6f0;
+  --text: #1b2234;
+  --text-muted: #64708a;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef2ff;
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 4px 20px rgba(20, 28, 56, 0.06);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.app-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 18px 48px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.brand-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.deck-selector-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Navigation Tabs */
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  background: var(--surface);
+  padding: 6px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+  overflow-x: auto;
+}
+
+.nav-tab {
+  flex: 1;
+  min-width: 150px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.nav-tab:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.nav-tab.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.tab-panel {
+  display: grid;
+  gap: 18px;
+}
+
+.tab-panel[hidden] {
+  display: none;
+}
+
+/* Cards & Layout */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.card-header h2,
+.card-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 780px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stack-md {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.row-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.row-gap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wrap-gap {
+  flex-wrap: wrap;
+}
+
+.top-gap {
+  margin-top: 16px;
+}
+
+.hr-soft {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2px 0;
+}
+
+/* Stats Row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 680px) {
+  .stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Controls */
+.field-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.input-control,
+.select-control,
+.textarea-control {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input-control:focus,
+.select-control:focus,
+.textarea-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+.input-sm,
+.select-sm {
+  width: auto;
+  min-width: 150px;
+  padding: 7px 10px;
+  font-size: 0.88rem;
+}
+
+.textarea-control {
+  resize: vertical;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.checkbox-row input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 9px 16px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.05s, border-color 0.15s;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  padding: 6px 11px;
+  font-size: 0.84rem;
+}
+
+.btn-lg {
+  padding: 11px 22px;
+  font-size: 1rem;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: var(--surface-muted);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #e5e9f4;
+}
+
+.btn-success {
+  background: var(--success);
+  color: #fff;
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #047857;
+}
+
+.btn-danger-outline {
+  background: transparent;
+  color: var(--danger);
+  border-color: #fecaca;
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+.btn-group-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.icon-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.icon-btn:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+/* Drop Zone */
+.drop-zone {
+  border: 2px dashed #c7d2fe;
+  background: #f8faff;
+  border-radius: var(--radius);
+  padding: 20px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.drop-zone-icon {
+  font-size: 1.8rem;
+  margin-bottom: 4px;
+}
+
+.drop-zone-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.drop-zone-hint {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.link-like {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Badges & Text */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+
+.badge-accent {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.badge-new {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.badge-learning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.badge-mastered {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.muted-text {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+code {
+  background: var(--surface-muted);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 0.85em;
+}
+
+kbd {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-size: 0.82em;
+  font-family: inherit;
+}
+
+/* Words List */
+.words-list {
+  display: grid;
+  gap: 8px;
+}
+
+.word-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fcfcfd;
+}
+
+.word-row:hover {
+  border-color: #cbd5e1;
+}
+
+.word-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.word-text {
+  font-weight: 700;
+  font-size: 1rem;
+  word-break: break-word;
+}
+
+.word-translation {
+  font-size: 0.87rem;
+  color: var(--text-muted);
+}
+
+.word-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--text-muted);
+}
+
+/* Progress Bar */
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--surface-muted);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), #7c3aed);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* Study Mode */
+.study-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.study-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 180px;
+}
+
+.study-stage {
+  display: flex;
+  justify-content: center;
+}
+
+.flashcard {
+  width: 100%;
+  max-width: 620px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 24px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.flashcard-word {
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  word-break: break-word;
+}
+
+.flashcard-translation {
+  font-size: 1.15rem;
+  color: var(--text-muted);
+  padding: 10px 16px;
+  background: var(--surface-muted);
+  border-radius: var(--radius-sm);
+  min-width: 220px;
+}
+
+.flashcard-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* Dictation Mode */
+.dictation-box {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.info-box {
+  background: var(--primary-soft);
+  border: 1px solid #c7d2fe;
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 0.88rem;
+}
+
+.info-box p {
+  margin: 0;
+}
+
+.audio-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0 6px;
+}
+
+.speak-circle-btn {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+  font-size: 2rem;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(79, 70, 229, 0.3);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.speak-circle-btn:hover {
+  transform: scale(1.05);
+}
+
+.speak-circle-btn:active {
+  transform: scale(0.97);
+}
+
+.audio-controls-row {
+  display: flex;
+  gap: 8px;
+}
+
+.dictation-hint {
+  margin: 4px 0 0;
+  padding: 6px 12px;
+  background: var(--surface-muted);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.tts-warning {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--warning);
+  text-align: center;
+}
+
+.dictation-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dictation-input {
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 14px 16px;
+}
+
+.feedback-panel {
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feedback-panel.is-correct {
+  background: var(--success-soft);
+  border: 1px solid #a7f3d0;
+}
+
+.feedback-panel.is-wrong {
+  background: var(--danger-soft);
+  border: 1px solid #fecaca;
+}
+
+.diff-line {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  word-break: break-word;
+}
+
+.diff-ok {
+  color: var(--success);
+}
+
+.diff-err {
+  color: var(--danger);
+  text-decoration: underline wavy var(--danger);
+  background: rgba(220, 38, 38, 0.1);
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+.diff-miss {
+  color: var(--primary);
+  background: rgba(79, 70, 229, 0.12);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.summary-score-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.summary-percent {
+  font-size: 2.1rem;
+  font-weight: 850;
+  color: var(--primary);
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+}
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 60;
+}
+
+.toast {
+  background: #1b2234;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  animation: fadeSlideIn 0.2s ease;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">✍️</div>
+        <div>
+          <h1 class="brand-title">СловоУч</h1>
+          <p class="brand-subtitle">Загрузка слов, карточки и диктант с озвучкой</p>
+        </div>
+      </div>
+
+      <div class="deck-selector-wrap">
+        <label for="activeDeckSelect" class="sr-only">Активный набор слов</label>
+        <select id="activeDeckSelect" class="select-control" title="Выбрать набор слов"></select>
+        <button id="newDeckBtn" class="btn btn-secondary btn-sm" type="button" title="Создать новый набор">+ Набор</button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" role="tablist" aria-label="Разделы приложения">
+      <button class="nav-tab active" data-tab="words" role="tab" aria-selected="true" type="button">
+        📚 Словарь и загрузка
+      </button>
+      <button class="nav-tab" data-tab="study" role="tab" aria-selected="false" type="button">
+        🧠 Изучение
+      </button>
+      <button class="nav-tab" data-tab="dictation" role="tab" aria-selected="false" type="button">
+        🎧 Диктант
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <!-- TAB 1: WORDS & IMPORT -->
+      <section id="tab-words" class="tab-panel active" role="tabpanel">
+        <div class="stats-row" id="deckStatsRow"></div>
+
+        <div class="grid-2">
+          <!-- Upload / Paste Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Загрузить слова</h2>
+              <span class="badge">TXT, CSV, JSON</span>
+            </div>
+
+            <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Перетащите файл сюда или нажмите для выбора">
+              <input type="file" id="fileInput" accept=".txt,.csv,.json" hidden />
+              <div class="drop-zone-icon">📄</div>
+              <p class="drop-zone-title">Перетащите файл сюда или <span class="link-like">выберите на устройстве</span></p>
+              <p class="drop-zone-hint">Поддерживаются .txt (слово или <code>слово - перевод</code>), .csv и .json</p>
+            </div>
+
+            <div class="divider"><span>или вставьте списком</span></div>
+
+            <form id="bulkImportForm" class="stack-sm">
+              <label for="bulkWordsInput" class="field-label">
+                Список слов (по одному на строке; перевод можно указать через <code>-</code>, <code>;</code> или <code>:</code>)
+              </label>
+              <textarea
+                id="bulkWordsInput"
+                class="textarea-control"
+                rows="5"
+                placeholder="Например:&#10;аккомпанемент - музыкальное сопровождение&#10;привилегия - особое право&#10;abundant - изобильный"
+              ></textarea>
+              <div class="row-between">
+                <span id="bulkCountHint" class="muted-text">0 строк</span>
+                <button type="submit" class="btn btn-primary">Добавить список</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Single Word & Deck Management Card -->
+          <div class="card stack-md">
+            <div>
+              <div class="card-header">
+                <h2>Добавить одно слово</h2>
+              </div>
+              <form id="singleWordForm" class="stack-sm">
+                <div>
+                  <label for="singleWordInput" class="field-label">Слово или фраза *</label>
+                  <input type="text" id="singleWordInput" class="input-control" placeholder="Например: вдохновение" required />
+                </div>
+                <div>
+                  <label for="singleTranslationInput" class="field-label">Перевод или подсказка (необязательно)</label>
+                  <input type="text" id="singleTranslationInput" class="input-control" placeholder="Например: творческий подъём / inspiration" />
+                </div>
+                <button type="submit" class="btn btn-primary">Добавить в набор</button>
+              </form>
+            </div>
+
+            <hr class="hr-soft" />
+
+            <div>
+              <div class="card-header">
+                <h2>Управление набором</h2>
+              </div>
+              <div class="btn-group-wrap">
+                <button id="exportTxtBtn" class="btn btn-secondary btn-sm" type="button">⬇ Экспорт .TXT</button>
+                <button id="exportJsonBtn" class="btn btn-secondary btn-sm" type="button">⬇ Экспорт .JSON</button>
+                <button id="resetProgressBtn" class="btn btn-secondary btn-sm" type="button">↺ Сбросить прогресс</button>
+                <button id="deleteDeckBtn" class="btn btn-danger-outline btn-sm" type="button">🗑 Удалить набор</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Words Table -->
+        <div class="card">
+          <div class="card-header wrap-gap">
+            <h2>Слова в текущем наборе (<span id="wordsCountLabel">0</span>)</h2>
+            <div class="row-gap">
+              <input type="search" id="wordSearchInput" class="input-control input-sm" placeholder="Поиск слова..." />
+              <select id="wordFilterSelect" class="select-control select-sm">
+                <option value="all">Все слова</option>
+                <option value="new">Новые</option>
+                <option value="learning">Изучаются</option>
+                <option value="mastered">Выучены</option>
+                <option value="errors">С ошибками</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="wordsListContainer" class="words-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: STUDY MODE -->
+      <section id="tab-study" class="tab-panel" role="tabpanel" hidden>
+        <div class="card study-toolbar">
+          <div class="row-gap wrap-gap">
+            <label class="row-gap">
+              <span>Фильтр:</span>
+              <select id="studyFilterSelect" class="select-control select-sm">
+                <option value="all">Все слова набора</option>
+                <option value="unmastered">Только невыученные</option>
+                <option value="errors">Слова с ошибками</option>
+              </select>
+            </label>
+            <button id="studyShuffleBtn" class="btn btn-secondary btn-sm" type="button">🔀 Перемешать</button>
+          </div>
+          <div class="study-progress-wrap">
+            <span id="studyCounterText" class="muted-text">0 / 0</span>
+            <div class="progress-bar">
+              <div id="studyProgressBar" class="progress-bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="studyCardArea" class="study-stage"></div>
+      </section>
+
+      <!-- TAB 3: DICTATION MODE -->
+      <section id="tab-dictation" class="tab-panel" role="tabpanel" hidden>
+        <!-- Setup Screen -->
+        <div id="dictationSetup" class="card dictation-box">
+          <div class="card-header">
+            <h2>Настройка диктанта</h2>
+            <span class="badge badge-accent">Аудио + проверка букв</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="stack-sm">
+              <label class="field-label" for="dictationScopeSelect">Какие слова включить</label>
+              <select id="dictationScopeSelect" class="select-control">
+                <option value="all">Все слова из набора</option>
+                <option value="unmastered">Ещё не выученные</option>
+                <option value="errors">Только слова с ошибками</option>
+              </select>
+
+              <label class="field-label" for="dictationLimitInput">Количество слов (0 — все)</label>
+              <input type="number" id="dictationLimitInput" class="input-control" min="0" value="0" />
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="dictationShuffleCheck" checked />
+                <span>Перемешать слова</span>
+              </label>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="dictationShowHintCheck" checked />
+                <span>Показывать перевод/подсказку (если есть)</span>
+              </label>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="dictationCaseSensitiveCheck" />
+                <span>Учитывать регистр букв (заглавные/строчные)</span>
+              </label>
+            </div>
+
+            <div class="stack-sm">
+              <label class="field-label" for="dictationLangSelect">Язык озвучки</label>
+              <select id="dictationLangSelect" class="select-control">
+                <option value="auto">Автоопределение (RU / EN)</option>
+                <option value="ru-RU">Русский (ru-RU)</option>
+                <option value="en-US">English US (en-US)</option>
+                <option value="en-GB">English UK (en-GB)</option>
+                <option value="de-DE">Deutsch (de-DE)</option>
+                <option value="fr-FR">Français (fr-FR)</option>
+                <option value="es-ES">Español (es-ES)</option>
+              </select>
+
+              <label class="field-label" for="dictationRateRange">
+                Скорость диктовки: <strong id="dictationRateLabel">0.9x</strong>
+              </label>
+              <input type="range" id="dictationRateRange" min="0.5" max="1.3" step="0.1" value="0.9" />
+
+              <div class="info-box">
+                <p><strong>Подсказка:</strong> во время диктанта нажмите <kbd>Enter</kbd>, чтобы проверить слово или перейти к следующему, и <kbd>Ctrl</kbd> + <kbd>Пробел</kbd>, чтобы повторить озвучку.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="row-end top-gap">
+            <button id="startDictationBtn" class="btn btn-primary btn-lg" type="button">▶ Начать диктант</button>
+          </div>
+        </div>
+
+        <!-- Active Dictation Screen -->
+        <div id="dictationActive" class="card dictation-box" hidden>
+          <div class="row-between wrap-gap">
+            <span id="dictationProgressLabel" class="badge">Слово 1 из 10</span>
+            <div class="row-gap">
+              <span id="dictationScoreLive" class="muted-text">Верно: 0</span>
+              <button id="abortDictationBtn" class="btn btn-secondary btn-sm" type="button">Завершить</button>
+            </div>
+          </div>
+
+          <div class="progress-bar">
+            <div id="dictationProgressBar" class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+
+          <div class="audio-stage">
+            <button id="speakCurrentBtn" class="speak-circle-btn" type="button" title="Произнести слово (Ctrl+Пробел)">
+              🔊
+            </button>
+            <div class="audio-controls-row">
+              <button id="speakRepeatBtn" class="btn btn-secondary btn-sm" type="button">Повторить</button>
+              <button id="speakSlowBtn" class="btn btn-secondary btn-sm" type="button">🐢 Медленнее</button>
+            </div>
+            <p id="dictationHintText" class="dictation-hint" hidden></p>
+            <p id="ttsWarningText" class="tts-warning" hidden></p>
+          </div>
+
+          <form id="dictationAnswerForm" class="dictation-form">
+            <label for="dictationAnswerInput" class="sr-only">Введите услышанное слово</label>
+            <input
+              type="text"
+              id="dictationAnswerInput"
+              class="input-control dictation-input"
+              placeholder="Напишите слово..."
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <div class="row-between wrap-gap">
+              <button id="skipWordBtn" class="btn btn-secondary" type="button">Не знаю / Пропустить</button>
+              <button id="checkAnswerBtn" class="btn btn-primary btn-lg" type="submit">Проверить</button>
+            </div>
+          </form>
+
+          <div id="dictationFeedback" class="feedback-panel" hidden></div>
+        </div>
+
+        <!-- Summary Screen -->
+        <div id="dictationSummary" class="card dictation-box" hidden></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Modal for Creating Deck / Editing Word -->
+  <div id="modalOverlay" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="card-header">
+        <h3 id="modalTitle">Модальное окно</h3>
+        <button id="modalCloseBtn" class="icon-btn" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "slovouch_data_v1";
+
+  // --- Starter Decks ---
+  const createStarterData = () => {
+    const now = Date.now();
+    return {
+      activeDeckId: "deck-ru-sample",
+      decks: [
+        {
+          id: "deck-ru-sample",
+          name: "Русский: Словарные слова",
+          createdAt: now,
+          words: [
+            makeWord("аккомпанемент", "музыкальное сопровождение"),
+            makeWord("привилегия", "особое право, преимущество"),
+            makeWord("интеллигенция", "работники умственного труда"),
+            makeWord("беллетристика", "художественная проза"),
+            makeWord("компромисс", "соглашение на основе взаимных уступок"),
+            makeWord("дирижёр", "руководитель оркестра или хора"),
+            makeWord("коэффициент", "числовой множитель"),
+            makeWord("прецедент", "случай, служащий примером"),
+          ],
+        },
+        {
+          id: "deck-en-sample",
+          name: "English: Полезная лексика",
+          createdAt: now + 1,
+          words: [
+            makeWord("abundant", "изобильный, богатый"),
+            makeWord("consequence", "следствие, результат"),
+            makeWord("reliable", "надёжный"),
+            makeWord("environment", "окружающая среда"),
+            makeWord("thorough", "тщательный, основательный"),
+            makeWord("accommodate", "размещать, приспосабливать"),
+            makeWord("schedule", "расписание"),
+            makeWord("opportunity", "возможность"),
+          ],
+        },
+      ],
+    };
+  };
+
+  function makeWord(word, translation = "") {
+    return {
+      id: "w_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36),
+      word: word.trim(),
+      translation: translation.trim(),
+      status: "new", // 'new' | 'learning' | 'mastered'
+      correctCount: 0,
+      wrongCount: 0,
+      lastPracticedAt: null,
+    };
+  }
+
+  // --- State ---
+  let state = loadState();
+  let studyState = {
+    cards: [],
+    index: 0,
+    revealed: false,
+  };
+  let dictationState = {
+    active: false,
+    queue: [],
+    index: 0,
+    results: [],
+    checkedCurrent: false,
+    startedAt: 0,
+    settings: {
+      lang: "auto",
+      rate: 0.9,
+      showHint: true,
+      caseSensitive: false,
+    },
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const initial = createStarterData();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+        return initial;
+      }
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.decks) || parsed.decks.length === 0) {
+        return createStarterData();
+      }
+      if (!parsed.decks.some((d) => d.id === parsed.activeDeckId)) {
+        parsed.activeDeckId = parsed.decks[0].id;
+      }
+      return parsed;
+    } catch {
+      return createStarterData();
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function getActiveDeck() {
+    return state.decks.find((d) => d.id === state.activeDeckId) || state.decks[0];
+  }
+
+  // --- DOM Helpers ---
+  const $ = (id) => document.getElementById(id);
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showToast(message) {
+    const container = $("toastContainer");
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.remove();
+    }, 3200);
+  }
+
+  // --- Modal ---
+  function openModal(title, bodyHtml, onMount) {
+    $("modalTitle").textContent = title;
+    $("modalBody").innerHTML = bodyHtml;
+    $("modalOverlay").hidden = false;
+    if (onMount) onMount();
+  }
+
+  function closeModal() {
+    $("modalOverlay").hidden = true;
+    $("modalBody").innerHTML = "";
+  }
+
+  $("modalCloseBtn").addEventListener("click", closeModal);
+  $("modalOverlay").addEventListener("click", (e) => {
+    if (e.target === $("modalOverlay")) closeModal();
+  });
+
+  // --- Speech Synthesis (TTS) ---
+  function detectLanguage(text) {
+    const hasCyrillic = /[а-яёА-ЯЁ]/.test(text);
+    if (hasCyrillic) return "ru-RU";
+    const hasGerman = /[äöüßÄÖÜ]/.test(text);
+    if (hasGerman) return "de-DE";
+    const hasFrench = /[àâçéèêëîïôûùüÿœæ]/i.test(text);
+    if (hasFrench) return "fr-FR";
+    return "en-US";
+  }
+
+  function speakWord(text, langPref = "auto", rate = 0.9) {
+    if (!("speechSynthesis" in window)) {
+      return { ok: false, reason: "Ваш браузер не поддерживает Web Speech API для озвучки." };
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const targetLang = langPref === "auto" ? detectLanguage(text) : langPref;
+      utterance.lang = targetLang;
+      utterance.rate = rate;
+
+      const voices = window.speechSynthesis.getVoices();
+      if (voices && voices.length > 0) {
+        const prefix = targetLang.split("-")[0].toLowerCase();
+        const exact = voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase());
+        const partial = voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
+        if (exact) utterance.voice = exact;
+        else if (partial) utterance.voice = partial;
+      }
+
+      window.speechSynthesis.speak(utterance);
+      return { ok: true };
+    } catch {
+      return { ok: false, reason: "Не удалось воспроизвести звук." };
+    }
+  }
+
+  // --- Navigation ---
+  document.querySelectorAll(".nav-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      switchTab(target);
+    });
+  });
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".nav-tab").forEach((b) => {
+      const isTarget = b.dataset.tab === tabName;
+      b.classList.toggle("active", isTarget);
+      b.setAttribute("aria-selected", String(isTarget));
+    });
+    document.querySelectorAll(".tab-panel").forEach((panel) => {
+      panel.hidden = panel.id !== `tab-${tabName}`;
+    });
+
+    if (tabName === "study") {
+      rebuildStudyDeck(false);
+    } else if (tabName === "words") {
+      renderWordsTab();
+    }
+  }
+
+  // --- Deck Selector & Creation ---
+  function renderDeckSelector() {
+    const select = $("activeDeckSelect");
+    select.innerHTML = state.decks
+      .map(
+        (d) =>
+          `<option value="${escapeHtml(d.id)}" ${d.id === state.activeDeckId ? "selected" : ""}>${escapeHtml(d.name)} (${d.words.length})</option>`
+      )
+      .join("");
+  }
+
+  $("activeDeckSelect").addEventListener("change", (e) => {
+    state.activeDeckId = e.target.value;
+    saveState();
+    renderAll();
+    if (!dictationState.active) {
+      $("dictationSummary").hidden = true;
+      $("dictationSetup").hidden = false;
+    }
+  });
+
+  $("newDeckBtn").addEventListener("click", () => {
+    openModal(
+      "Новый набор слов",
+      `<form id="createDeckForm" class="stack-sm">
+        <label class="field-label" for="newDeckNameInput">Название набора</label>
+        <input id="newDeckNameInput" class="input-control" type="text" placeholder="Например: Английский — Путешествия" required />
+        <div class="row-end top-gap">
+          <button type="button" class="btn btn-secondary" id="cancelDeckBtn">Отмена</button>
+          <button type="submit" class="btn btn-primary">Создать</button>
+        </div>
+      </form>`,
+      () => {
+        $("newDeckNameInput").focus();
+        $("cancelDeckBtn").addEventListener("click", closeModal);
+        $("createDeckForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = $("newDeckNameInput").value.trim();
+          if (!name) return;
+          const newDeck = {
+            id: "deck_" + Date.now().toString(36),
+            name,
+            createdAt: Date.now(),
+            words: [],
+          };
+          state.decks.push(newDeck);
+          state.activeDeckId = newDeck.id;
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(`Набор «${name}» создан`);
+        });
+      }
+    );
+  });
+
+  // --- Parsing & Importing Words ---
+  function parseLinePair(line) {
+    const trimmed = line.trim();
+    if (!trimmed) return null;
+    // Split on tab, dash with spaces, semicolon, or colon
+    const separators = ["\t", " — ", " – ", " - ", ";", ":"];
+    for (const sep of separators) {
+      const idx = trimmed.indexOf(sep);
+      if (idx > 0) {
+        const word = trimmed.slice(0, idx).trim();
+        const translation = trimmed.slice(idx + sep.length).trim();
+        if (word) return { word, translation };
+      }
+    }
+    return { word: trimmed, translation: "" };
+  }
+
+  function parseCsvRow(line) {
+    const cols = [];
+    let current = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          current += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if ((ch === "," || ch === ";") && !inQuotes) {
+        cols.push(current.trim());
+        current = "";
+      } else {
+        current += ch;
+      }
+    }
+    cols.push(current.trim());
+    return cols;
+  }
+
+  function parseImportedContent(filename, text) {
+    const ext = (filename.split(".").pop() || "").toLowerCase();
+    const items = [];
+
+    if (ext === "json") {
+      const data = JSON.parse(text);
+      const arr = Array.isArray(data) ? data : Array.isArray(data.words) ? data.words : [];
+      for (const entry of arr) {
+        if (typeof entry === "string" && entry.trim()) {
+          items.push({ word: entry.trim(), translation: "" });
+        } else if (entry && typeof entry === "object" && entry.word) {
+          items.push({
+            word: String(entry.word).trim(),
+            translation: entry.translation ? String(entry.translation).trim() : "",
+          });
+        }
+      }
+      return items;
+    }
+
+    if (ext === "csv") {
+      const lines = text.split(/\r?\n/).filter((l) => l.trim());
+      lines.forEach((line, idx) => {
+        const cols = parseCsvRow(line);
+        if (!cols[0]) return;
+        const firstLower = cols[0].toLowerCase();
+        if (idx === 0 && (firstLower === "word" || firstLower === "слово")) return;
+        items.push({
+          word: cols[0],
+          translation: cols[1] || "",
+        });
+      });
+      return items;
+    }
+
+    // Default: .txt or plain text
+    const lines = text.split(/\r?\n/);
+    for (const line of lines) {
+      const pair = parseLinePair(line);
+      if (pair) items.push(pair);
+    }
+    return items;
+  }
+
+  function addWordsToDeck(items) {
+    const deck = getActiveDeck();
+    const existingSet = new Set(deck.words.map((w) => w.word.toLowerCase()));
+    let added = 0;
+    let skipped = 0;
+
+    for (const item of items) {
+      const cleanWord = (item.word || "").trim();
+      if (!cleanWord) continue;
+      if (existingSet.has(cleanWord.toLowerCase())) {
+        skipped++;
+        continue;
+      }
+      existingSet.add(cleanWord.toLowerCase());
+      deck.words.push(makeWord(cleanWord, item.translation || ""));
+      added++;
+    }
+
+    saveState();
+    renderAll();
+
+    if (added > 0 && skipped > 0) {
+      showToast(`Добавлено слов: ${added} (пропущено дубликатов: ${skipped})`);
+    } else if (added > 0) {
+      showToast(`Добавлено слов: ${added}`);
+    } else {
+      showToast("Новых слов не найдено (возможно, они уже есть в наборе)");
+    }
+  }
+
+  // Drag & drop + File input
+  const dropZone = $("dropZone");
+  const fileInput = $("fileInput");
+
+  dropZone.addEventListener("click", () => fileInput.click());
+  dropZone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+
+  ["dragenter", "dragover"].forEach((evt) => {
+    dropZone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropZone.classList.add("drag-over");
+    });
+  });
+
+  ["dragleave", "drop"].forEach((evt) => {
+    dropZone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drag-over");
+    });
+  });
+
+  dropZone.addEventListener("drop", (e) => {
+    const file = e.dataTransfer?.files?.[0];
+    if (file) handleFileUpload(file);
+  });
+
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) handleFileUpload(file);
+    fileInput.value = "";
+  });
+
+  function handleFileUpload(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const items = parseImportedContent(file.name, String(reader.result || ""));
+        if (items.length === 0) {
+          showToast("Файл пуст или не удалось распознать слова");
+          return;
+        }
+        addWordsToDeck(items);
+      } catch {
+        showToast("Ошибка чтения файла. Проверьте формат (.txt, .csv или .json)");
+      }
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  // Bulk textarea import
+  $("bulkWordsInput").addEventListener("input", () => {
+    const lines = $("bulkWordsInput")
+      .value.split(/\r?\n/)
+      .filter((l) => l.trim()).length;
+    $("bulkCountHint").textContent = `${lines} строк`;
+  });
+
+  $("bulkImportForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const raw = $("bulkWordsInput").value;
+    const items = parseImportedContent("list.txt", raw);
+    if (items.length === 0) {
+      showToast("Введите хотя бы одно слово");
+      return;
+    }
+    addWordsToDeck(items);
+    $("bulkWordsInput").value = "";
+    $("bulkCountHint").textContent = "0 строк";
+  });
+
+  // Single word form
+  $("singleWordForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const word = $("singleWordInput").value.trim();
+    const translation = $("singleTranslationInput").value.trim();
+    if (!word) return;
+    addWordsToDeck([{ word, translation }]);
+    $("singleWordInput").value = "";
+    $("singleTranslationInput").value = "";
+    $("singleWordInput").focus();
+  });
+
+  // --- Export & Deck Actions ---
+  function downloadFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  $("exportTxtBtn").addEventListener("click", () => {
+    const deck = getActiveDeck();
+    const lines = deck.words.map((w) => (w.translation ? `${w.word} - ${w.translation}` : w.word));
+    downloadFile(`${deck.name}.txt`, lines.join("\n"), "text/plain;charset=utf-8");
+  });
+
+  $("exportJsonBtn").addEventListener("click", () => {
+    const deck = getActiveDeck();
+    downloadFile(`${deck.name}.json`, JSON.stringify(deck.words, null, 2), "application/json;charset=utf-8");
+  });
+
+  $("resetProgressBtn").addEventListener("click", () => {
+    const deck = getActiveDeck();
+    if (deck.words.length === 0) return;
+    deck.words.forEach((w) => {
+      w.status = "new";
+      w.correctCount = 0;
+      w.wrongCount = 0;
+      w.lastPracticedAt = null;
+    });
+    saveState();
+    renderAll();
+    showToast("Прогресс по набору сброшен");
+  });
+
+  $("deleteDeckBtn").addEventListener("click", () => {
+    if (state.decks.length <= 1) {
+      showToast("Нельзя удалить единственный набор");
+      return;
+    }
+    const deck = getActiveDeck();
+    openModal(
+      "Удалить набор?",
+      `<p>Вы действительно хотите удалить набор <strong>${escapeHtml(deck.name)}</strong> (${deck.words.length} слов)?</p>
+       <div class="row-end top-gap">
+         <button type="button" class="btn btn-secondary" id="cancelDelDeck">Отмена</button>
+         <button type="button" class="btn btn-danger-outline" id="confirmDelDeck">Удалить</button>
+       </div>`,
+      () => {
+        $("cancelDelDeck").addEventListener("click", closeModal);
+        $("confirmDelDeck").addEventListener("click", () => {
+          state.decks = state.decks.filter((d) => d.id !== deck.id);
+          state.activeDeckId = state.decks[0].id;
+          saveState();
+          closeModal();
+          renderAll();
+          showToast("Набор удалён");
+        });
+      }
+    );
+  });
+
+  // --- Words List & Stats ---
+  $("wordSearchInput").addEventListener("input", renderWordsList);
+  $("wordFilterSelect").addEventListener("change", renderWordsList);
+
+  function renderStats() {
+    const deck = getActiveDeck();
+    const total = deck.words.length;
+    const mastered = deck.words.filter((w) => w.status === "mastered").length;
+    const learning = deck.words.filter((w) => w.status === "learning").length;
+    const withErrors = deck.words.filter((w) => w.wrongCount > 0).length;
+
+    $("deckStatsRow").innerHTML = `
+      <div class="stat-card">
+        <div class="stat-value">${total}</div>
+        <div class="stat-label">Всего слов</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--success)">${mastered}</div>
+        <div class="stat-label">Выучено</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--warning)">${learning}</div>
+        <div class="stat-label">Изучается</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--danger)">${withErrors}</div>
+        <div class="stat-label">С ошибками</div>
+      </div>
+    `;
+  }
+
+  function statusBadgeHtml(status) {
+    if (status === "mastered") return `<span class="badge badge-mastered">Выучено</span>`;
+    if (status === "learning") return `<span class="badge badge-learning">Изучается</span>`;
+    return `<span class="badge badge-new">Новое</span>`;
+  }
+
+  function renderWordsList() {
+    const deck = getActiveDeck();
+    const query = $("wordSearchInput").value.trim().toLowerCase();
+    const filter = $("wordFilterSelect").value;
+
+    const filtered = deck.words.filter((w) => {
+      if (query) {
+        const hay = `${w.word} ${w.translation}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      if (filter === "new") return w.status === "new";
+      if (filter === "learning") return w.status === "learning";
+      if (filter === "mastered") return w.status === "mastered";
+      if (filter === "errors") return w.wrongCount > 0;
+      return true;
+    });
+
+    $("wordsCountLabel").textContent = String(deck.words.length);
+    const container = $("wordsListContainer");
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="empty-state">
+        ${deck.words.length === 0 ? "В этом наборе пока нет слов. Загрузите файл или добавьте слова выше." : "По вашему фильтру слов не найдено."}
+      </div>`;
+      return;
+    }
+
+    container.innerHTML = filtered
+      .map(
+        (w) => `
+      <div class="word-row" data-word-id="${escapeHtml(w.id)}">
+        <div class="word-main">
+          <span class="word-text">${escapeHtml(w.word)}</span>
+          ${w.translation ? `<span class="word-translation">${escapeHtml(w.translation)}</span>` : ""}
+        </div>
+        <div class="word-actions">
+          ${statusBadgeHtml(w.status)}
+          ${
+            w.correctCount + w.wrongCount > 0
+              ? `<span class="muted-text" title="Верно / Ошибок">✓${w.correctCount} ✗${w.wrongCount}</span>`
+              : ""
+          }
+          <button class="icon-btn" data-action="speak" title="Произнести">🔊</button>
+          <button class="icon-btn" data-action="edit" title="Редактировать">✏️</button>
+          <button class="icon-btn" data-action="delete" title="Удалить">🗑</button>
+        </div>
+      </div>`
+      )
+      .join("");
+  }
+
+  $("wordsListContainer").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    const row = btn.closest(".word-row");
+    const wordId = row?.dataset.wordId;
+    if (!wordId) return;
+
+    const deck = getActiveDeck();
+    const wordObj = deck.words.find((w) => w.id === wordId);
+    if (!wordObj) return;
+
+    const action = btn.dataset.action;
+    if (action === "speak") {
+      const res = speakWord(wordObj.word);
+      if (!res.ok) showToast(res.reason);
+    } else if (action === "delete") {
+      deck.words = deck.words.filter((w) => w.id !== wordId);
+      saveState();
+      renderAll();
+    } else if (action === "edit") {
+      openModal(
+        "Редактировать слово",
+        `<form id="editWordForm" class="stack-sm">
+          <label class="field-label" for="editWordInput">Слово</label>
+          <input id="editWordInput" class="input-control" type="text" value="${escapeHtml(wordObj.word)}" required />
+          <label class="field-label" for="editTranslationInput">Перевод / подсказка</label>
+          <input id="editTranslationInput" class="input-control" type="text" value="${escapeHtml(wordObj.translation)}" />
+          <div class="row-end top-gap">
+            <button type="button" class="btn btn-secondary" id="cancelEditWord">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+          </div>
+        </form>`,
+        () => {
+          $("editWordInput").focus();
+          $("cancelEditWord").addEventListener("click", closeModal);
+          $("editWordForm").addEventListener("submit", (ev) => {
+            ev.preventDefault();
+            const nw = $("editWordInput").value.trim();
+            if (!nw) return;
+            wordObj.word = nw;
+            wordObj.translation = $("editTranslationInput").value.trim();
+            saveState();
+            closeModal();
+            renderAll();
+            showToast("Слово обновлено");
+          });
+        }
+      );
+    }
+  });
+
+  function renderWordsTab() {
+    renderDeckSelector();
+    renderStats();
+    renderWordsList();
+  }
+
+  // --- STUDY MODE (FLASHCARDS) ---
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function rebuildStudyDeck(shuffle = false) {
+    const deck = getActiveDeck();
+    const filter = $("studyFilterSelect").value;
+    let list = deck.words.filter((w) => {
+      if (filter === "unmastered") return w.status !== "mastered";
+      if (filter === "errors") return w.wrongCount > 0;
+      return true;
+    });
+    if (shuffle) list = shuffleArray(list);
+    studyState = {
+      cards: list,
+      index: 0,
+      revealed: false,
+    };
+    renderStudyCard();
+  }
+
+  $("studyFilterSelect").addEventListener("change", () => rebuildStudyDeck(false));
+  $("studyShuffleBtn").addEventListener("click", () => rebuildStudyDeck(true));
+
+  function renderStudyCard() {
+    const area = $("studyCardArea");
+    const total = studyState.cards.length;
+
+    if (total === 0) {
+      $("studyCounterText").textContent = "0 / 0";
+      $("studyProgressBar").style.width = "0%";
+      area.innerHTML = `<div class="card empty-state" style="width:100%">Нет слов для изучения по выбранному фильтру.</div>`;
+      return;
+    }
+
+    if (studyState.index >= total) studyState.index = 0;
+    if (studyState.index < 0) studyState.index = total - 1;
+
+    const card = studyState.cards[studyState.index];
+    const currentNum = studyState.index + 1;
+    $("studyCounterText").textContent = `${currentNum} / ${total}`;
+    $("studyProgressBar").style.width = `${Math.round((currentNum / total) * 100)}%`;
+
+    area.innerHTML = `
+      <div class="flashcard">
+        <div class="row-between" style="width:100%">
+          ${statusBadgeHtml(card.status)}
+          <button class="btn btn-secondary btn-sm" id="studySpeakBtn" type="button">🔊 Произнести</button>
+        </div>
+
+        <div class="flashcard-word">${escapeHtml(card.word)}</div>
+
+        ${
+          card.translation
+            ? studyState.revealed
+              ? `<div class="flashcard-translation">${escapeHtml(card.translation)}</div>`
+              : `<button class="btn btn-secondary btn-sm" id="revealTranslationBtn" type="button">👁 Показать перевод / подсказку</button>`
+            : `<span class="muted-text">Подсказка не указана</span>`
+        }
+
+        <div class="flashcard-controls">
+          <button class="btn btn-secondary" id="studyPrevBtn" type="button">← Назад</button>
+          <button class="btn btn-secondary" id="studyLearningBtn" type="button">Повторить позже</button>
+          <button class="btn btn-success" id="studyMasteredBtn" type="button">✓ Знаю слово</button>
+          <button class="btn btn-secondary" id="studyNextBtn" type="button">Вперёд →</button>
+        </div>
+      </div>
+    `;
+
+    $("studySpeakBtn").addEventListener("click", () => {
+      const res = speakWord(card.word);
+      if (!res.ok) showToast(res.reason);
+    });
+
+    const revealBtn = $("revealTranslationBtn");
+    if (revealBtn) {
+      revealBtn.addEventListener("click", () => {
+        studyState.revealed = true;
+        renderStudyCard();
+      });
+    }
+
+    $("studyPrevBtn").addEventListener("click", () => {
+      studyState.index--;
+      studyState.revealed = false;
+      renderStudyCard();
+    });
+
+    $("studyNextBtn").addEventListener("click", () => {
+      studyState.index++;
+      studyState.revealed = false;
+      renderStudyCard();
+    });
+
+    $("studyLearningBtn").addEventListener("click", () => {
+      card.status = "learning";
+      saveState();
+      studyState.index++;
+      studyState.revealed = false;
+      renderStudyCard();
+      renderStats();
+    });
+
+    $("studyMasteredBtn").addEventListener("click", () => {
+      card.status = "mastered";
+      saveState();
+      studyState.index++;
+      studyState.revealed = false;
+      renderStudyCard();
+      renderStats();
+    });
+  }
+
+  // --- DICTATION MODE ---
+  $("dictationRateRange").addEventListener("input", (e) => {
+    $("dictationRateLabel").textContent = `${e.target.value}x`;
+  });
+
+  $("startDictationBtn").addEventListener("click", () => {
+    const deck = getActiveDeck();
+    const scope = $("dictationScopeSelect").value;
+    let pool = deck.words.filter((w) => {
+      if (scope === "unmastered") return w.status !== "mastered";
+      if (scope === "errors") return w.wrongCount > 0;
+      return true;
+    });
+
+    if (pool.length === 0) {
+      showToast("Нет слов для диктанта по выбранному фильтру");
+      return;
+    }
+
+    if ($("dictationShuffleCheck").checked) {
+      pool = shuffleArray(pool);
+    }
+
+    const limit = parseInt($("dictationLimitInput").value, 10) || 0;
+    if (limit > 0 && pool.length > limit) {
+      pool = pool.slice(0, limit);
+    }
+
+    startDictationSession(pool);
+  });
+
+  function startDictationSession(wordObjects) {
+    dictationState = {
+      active: true,
+      queue: wordObjects,
+      index: 0,
+      results: [],
+      checkedCurrent: false,
+      startedAt: Date.now(),
+      settings: {
+        lang: $("dictationLangSelect").value,
+        rate: parseFloat($("dictationRateRange").value) || 0.9,
+        showHint: $("dictationShowHintCheck").checked,
+        caseSensitive: $("dictationCaseSensitiveCheck").checked,
+      },
+    };
+
+    $("dictationSetup").hidden = true;
+    $("dictationSummary").hidden = true;
+    $("dictationActive").hidden = false;
+    loadCurrentDictationWord();
+  }
+
+  function loadCurrentDictationWord() {
+    const total = dictationState.queue.length;
+    const current = dictationState.queue[dictationState.index];
+    dictationState.checkedCurrent = false;
+
+    $("dictationProgressLabel").textContent = `Слово ${dictationState.index + 1} из ${total}`;
+    const correctSoFar = dictationState.results.filter((r) => r.correct).length;
+    $("dictationScoreLive").textContent = `Верно: ${correctSoFar}`;
+    $("dictationProgressBar").style.width = `${Math.round((dictationState.index / total) * 100)}%`;
+
+    const hintEl = $("dictationHintText");
+    if (dictationState.settings.showHint && current.translation) {
+      hintEl.textContent = `Подсказка: ${current.translation}`;
+      hintEl.hidden = false;
+    } else {
+      hintEl.hidden = true;
+    }
+
+    $("dictationAnswerInput").value = "";
+    $("dictationAnswerInput").disabled = false;
+    $("dictationFeedback").hidden = true;
+    $("dictationFeedback").innerHTML = "";
+    $("checkAnswerBtn").textContent = "Проверить";
+    $("skipWordBtn").disabled = false;
+
+    speakCurrentDictationWord(dictationState.settings.rate);
+    $("dictationAnswerInput").focus();
+  }
+
+  function speakCurrentDictationWord(rate) {
+    if (!dictationState.active) return;
+    const current = dictationState.queue[dictationState.index];
+    if (!current) return;
+    const res = speakWord(current.word, dictationState.settings.lang, rate);
+    const warn = $("ttsWarningText");
+    if (!res.ok) {
+      warn.textContent = res.reason + (current.translation ? "" : ` Первая буква: «${current.word[0]}»`);
+      warn.hidden = false;
+    } else {
+      warn.hidden = true;
+    }
+  }
+
+  $("speakCurrentBtn").addEventListener("click", () => {
+    speakCurrentDictationWord(dictationState.settings.rate);
+    $("dictationAnswerInput").focus();
+  });
+
+  $("speakRepeatBtn").addEventListener("click", () => {
+    speakCurrentDictationWord(dictationState.settings.rate);
+    $("dictationAnswerInput").focus();
+  });
+
+  $("speakSlowBtn").addEventListener("click", () => {
+    speakCurrentDictationWord(Math.max(0.5, dictationState.settings.rate - 0.3));
+    $("dictationAnswerInput").focus();
+  });
+
+  // Keyboard shortcut Ctrl+Space to replay audio during dictation
+  document.addEventListener("keydown", (e) => {
+    if (dictationState.active && e.ctrlKey && e.code === "Space") {
+      e.preventDefault();
+      speakCurrentDictationWord(dictationState.settings.rate);
+    }
+  });
+
+  // Character-level diff using LCS for clear spelling feedback
+  function buildCharDiffHtml(expected, actual) {
+    const a = Array.from(actual);
+    const b = Array.from(expected);
+    const m = a.length;
+    const n = b.length;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+
+    for (let i = m - 1; i >= 0; i--) {
+      for (let j = n - 1; j >= 0; j--) {
+        if (a[i] === b[j]) dp[i][j] = 1 + dp[i + 1][j + 1];
+        else dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+
+    let i = 0;
+    let j = 0;
+    let html = "";
+    while (i < m && j < n) {
+      if (a[i] === b[j]) {
+        html += `<span class="diff-ok">${escapeHtml(b[j])}</span>`;
+        i++;
+        j++;
+      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+        html += `<span class="diff-err" title="Лишняя или неверная буква">${escapeHtml(a[i])}</span>`;
+        i++;
+      } else {
+        html += `<span class="diff-miss" title="Пропущенная буква">${escapeHtml(b[j])}</span>`;
+        j++;
+      }
+    }
+    while (i < m) {
+      html += `<span class="diff-err">${escapeHtml(a[i++])}</span>`;
+    }
+    while (j < n) {
+      html += `<span class="diff-miss">${escapeHtml(b[j++])}</span>`;
+    }
+    return html;
+  }
+
+  function evaluateAnswer(skipped = false) {
+    const current = dictationState.queue[dictationState.index];
+    const rawInput = $("dictationAnswerInput").value.trim();
+    const expected = current.word.trim();
+
+    const norm = (s) => (dictationState.settings.caseSensitive ? s : s.toLowerCase());
+    const isCorrect = !skipped && norm(rawInput) === norm(expected);
+
+    current.lastPracticedAt = Date.now();
+    if (isCorrect) {
+      current.correctCount++;
+      if (current.correctCount >= 2 && current.status !== "mastered") {
+        current.status = "mastered";
+      } else if (current.status === "new") {
+        current.status = "learning";
+      }
+    } else {
+      current.wrongCount++;
+      current.status = "learning";
+    }
+    saveState();
+
+    dictationState.results.push({
+      wordObj: current,
+      expected,
+      actual: skipped ? "" : rawInput,
+      skipped,
+      correct: isCorrect,
+    });
+
+    dictationState.checkedCurrent = true;
+    $("dictationAnswerInput").disabled = true;
+    $("skipWordBtn").disabled = true;
+
+    const isLast = dictationState.index >= dictationState.queue.length - 1;
+    $("checkAnswerBtn").textContent = isLast ? "Показать итоги →" : "Следующее слово →";
+
+    const fb = $("dictationFeedback");
+    fb.className = `feedback-panel ${isCorrect ? "is-correct" : "is-wrong"}`;
+    fb.hidden = false;
+
+    if (isCorrect) {
+      fb.innerHTML = `<div><strong>✓ Верно!</strong> Отличная работа.</div>`;
+    } else if (skipped) {
+      fb.innerHTML = `
+        <div><strong>Пропущено.</strong> Правильное написание:</div>
+        <div class="diff-line">${escapeHtml(expected)}</div>
+      `;
+    } else {
+      const diffHtml = buildCharDiffHtml(norm(expected), norm(rawInput || " "));
+      fb.innerHTML = `
+        <div><strong>✗ Есть ошибка.</strong></div>
+        <div>Ваш вариант / разбор: <span class="diff-line">${diffHtml}</span></div>
+        <div>Правильно: <strong>${escapeHtml(expected)}</strong></div>
+      `;
+    }
+
+    const correctSoFar = dictationState.results.filter((r) => r.correct).length;
+    $("dictationScoreLive").textContent = `Верно: ${correctSoFar}`;
+  }
+
+  function advanceDictation() {
+    if (dictationState.index < dictationState.queue.length - 1) {
+      dictationState.index++;
+      loadCurrentDictationWord();
+    } else {
+      finishDictation();
+    }
+  }
+
+  $("dictationAnswerForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!dictationState.active) return;
+    if (!dictationState.checkedCurrent) {
+      evaluateAnswer(false);
+    } else {
+      advanceDictation();
+    }
+  });
+
+  $("skipWordBtn").addEventListener("click", () => {
+    if (!dictationState.active || dictationState.checkedCurrent) return;
+    evaluateAnswer(true);
+  });
+
+  $("abortDictationBtn").addEventListener("click", () => {
+    finishDictation();
+  });
+
+  function finishDictation() {
+    dictationState.active = false;
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+
+    $("dictationActive").hidden = true;
+    const summaryEl = $("dictationSummary");
+    summaryEl.hidden = false;
+
+    const results = dictationState.results;
+    const total = results.length;
+    const correct = results.filter((r) => r.correct).length;
+    const wrongResults = results.filter((r) => !r.correct);
+    const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+    const seconds = Math.max(1, Math.round((Date.now() - dictationState.startedAt) / 1000));
+
+    let gradeLabel = "Хорошее начало!";
+    if (percent === 100) gradeLabel = "Безупречно!";
+    else if (percent >= 80) gradeLabel = "Отличный результат!";
+    else if (percent >= 60) gradeLabel = "Неплохо, но есть над чем поработать.";
+
+    summaryEl.innerHTML = `
+      <div class="card-header">
+        <h2>Итоги диктанта</h2>
+        <span class="badge">${seconds} сек.</span>
+      </div>
+
+      <div class="summary-score-banner">
+        <div>
+          <div style="font-size:1.15rem;font-weight:700">${gradeLabel}</div>
+          <div class="muted-text">Правильно написано ${correct} из ${total} слов</div>
+        </div>
+        <div class="summary-percent">${percent}%</div>
+      </div>
+
+      <div class="words-list">
+        ${
+          total === 0
+            ? `<div class="empty-state">Вы завершили диктант до проверки первого слова.</div>`
+            : results
+                .map(
+                  (r) => `
+                <div class="word-row">
+                  <div class="word-main">
+                    <span class="word-text">${escapeHtml(r.expected)}</span>
+                    ${
+                      r.correct
+                        ? `<span class="word-translation" style="color:var(--success)">✓ Написано верно</span>`
+                        : `<span class="word-translation" style="color:var(--danger)">✗ ${
+                            r.skipped ? "Пропущено" : `Ваш ответ: «${escapeHtml(r.actual || "пусто")}»`
+                          }</span>`
+                    }
+                  </div>
+                </div>`
+                )
+                .join("")
+        }
+      </div>
+
+      <div class="row-between wrap-gap top-gap">
+        <button id="backToSetupBtn" class="btn btn-secondary" type="button">← К настройкам диктанта</button>
+        <div class="row-gap">
+          ${
+            wrongResults.length > 0
+              ? `<button id="retryMistakesBtn" class="btn btn-primary" type="button">🔁 Работа над ошибками (${wrongResults.length})</button>`
+              : ""
+          }
+        </div>
+      </div>
+    `;
+
+    $("backToSetupBtn").addEventListener("click", () => {
+      summaryEl.hidden = true;
+      $("dictationSetup").hidden = false;
+      renderAll();
+    });
+
+    const retryBtn = $("retryMistakesBtn");
+    if (retryBtn) {
+      retryBtn.addEventListener("click", () => {
+        const mistakeWords = wrongResults.map((r) => r.wordObj);
+        startDictationSession(mistakeWords);
+      });
+    }
+
+    renderAll();
+  }
+
+  // --- Initial Render ---
+  function renderAll() {
+    renderWordsTab();
+  }
+
+  renderAll();
+})();
+
+</script>
+</body>
+</html>
