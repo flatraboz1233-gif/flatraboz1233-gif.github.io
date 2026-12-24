@@ -1,0 +1,7 @@
+node_modules
+dist
+*.log
+src-tauri/resources/engine/*.exe
+src-tauri/resources/engine/*.dll
+src-tauri/resources/engine/*.sys
+src-tauri/resources/engine/bin/*.bin
